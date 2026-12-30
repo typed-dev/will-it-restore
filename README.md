@@ -15,14 +15,16 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#in-ci">CI</a> ·
+  <a href="#install-the-agent-skill">Agent skill</a> ·
   <a href="#what-it-checks">Checks</a> ·
   <a href="#safety">Safety</a> ·
   <a href="#limits">Limits</a> ·
   <a href="#alternatives">Alternatives</a>
 </p>
 
-An agent skill for Claude Code, Codex, Cursor and other tools that read `SKILL.md`.
+A command-line check for your terminal and CI, and an agent skill for Claude Code, Codex, Cursor and other tools that read `SKILL.md`.
 
 ## What you get
 
@@ -48,28 +50,75 @@ project
 
 This is the output of `demo/run.sh`, which uses synthetic data.
 
-## Install
+## Quick start
 
-You need Python 3.9+ and Docker running locally. There are no Python packages to install.
+No AI agent needed. You need Node.js, Python 3.9+ and Docker running locally, on macOS or Linux:
 
-**Claude Code**
-
-```
-/plugin marketplace add typed-dev/will-it-restore
-/plugin install will-it-restore@will-it-restore
+```bash
+npx will-it-restore backup.dump --repo .
 ```
 
-**Codex, Cursor and other agents that read `SKILL.md`**: copy `skills/will-it-restore` into the agent's skills folder, for example `~/.codex/skills/` or `~/.cursor/skills/`.
+`--repo` compares the backup with the code in that folder. Pass all backups of a project together, such as `shop.dump uploads.tar.gz`, to see what none of them covers.
+
+### In CI
+
+Run it on a schedule, on a runner that can read your backups. For GitHub Actions:
+
+```yaml
+on:
+  schedule:
+    - cron: "0 5 * * *"
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./download-latest-backup.sh backup.dump   # yours: S3, SSH, ...
+      - run: npx -y will-it-restore backup.dump --repo . --strict
+```
+
+| Exit code | Meaning |
+|---|---|
+| 0 | PASS, or WARN without `--strict` |
+| 1 | FAIL, or WARN with `--strict` |
+| 2 | Could not be tested: no Docker, missing extension, limit reached |
+
+- **Set `max_data_age_hours`** in the [config](skills/will-it-restore/references/config.md). A download gives the file a new date, and plain `pg_dump` files do not store their own, so only the data shows that a backup is old.
+- **`--json FILE`** saves the full result.
+- **Docker-in-Docker is not supported**, which includes the usual GitLab setup with `DOCKER_HOST=tcp://docker`. The job must run directly on a machine with Docker.
+- The runner holds a full copy of your data while it works. Use one you trust with that.
+- Job logs show table names and row counts. In a public repository, anyone can read them.
+
+## Install the agent skill
+
+The agent goes further: it finds the backups, explains each warning from your code and git history, and suggests a fix.
+
+```bash
+npx skills add typed-dev/will-it-restore
+```
 
 Then ask: *"Do our backups actually work?"*
 
-**Without an agent**, for example in cron or CI:
+<details>
+<summary><b>Other ways to install</b></summary>
+
+As a Claude Code plugin:
 
 ```bash
-python3 skills/will-it-restore/scripts/will_it_restore.py verify backup.dump uploads.tar.gz --repo .
+claude plugin marketplace add typed-dev/will-it-restore
+claude plugin install will-it-restore@will-it-restore
 ```
 
-Exit codes: `0` PASS or WARN, `1` FAIL, `2` could not be tested. `--strict` turns WARN into `1`, and `--json FILE` saves the full result.
+By hand: copy `skills/will-it-restore` into your agent's skills folder. Without Node.js, run `python3 skills/will-it-restore/scripts/will_it_restore.py` directly.
+</details>
+
+| | `npx will-it-restore` | Agent skill |
+|---|---|---|
+| Restore, counts, freshness, comparison with code | yes | yes |
+| Finds the backups | with `find`, in folders you name | yes, from your scripts and configs |
+| Explains why something is missing | no | yes |
+| ORMs other than Prisma | no | reads the models |
+| Data sent to an AI provider | none | table names, counts and other facts |
 
 ## What it checks
 
@@ -110,6 +159,7 @@ All of them plain or gzipped. restic and Borg repositories are recognized but no
 - **Restore time is from your machine.** It is an estimate of recovery time, without downloading the backup or starting the app.
 - **Only tables are compared with code**, not columns, indexes or types. Django, Rails, Alembic and other ORMs are not parsed; the agent can read them and write a config instead.
 - **Migrations are read with patterns, not a full SQL parser.** Tables created by procedural code are missed.
+- **No native Windows support.** Use WSL.
 - **Named Compose volumes only.** Bind mounts, object storage and Kubernetes are not checked.
 - **The image must have your extensions.** Without them the result is UNTESTED; pass `--image`.
 - **No encrypted, xz, zstd or bzip2 files, physical backups or point-in-time recovery.**
@@ -118,7 +168,7 @@ All of them plain or gzipped. restic and Borg repositories are recognized but no
 
 ## Alternatives
 
-If you want scheduled checks with alerts rather than an agent skill, look at [backup-restore-tester](https://github.com/heetdalsania/backup-restore-tester) (restic, Borg, Kopia), [restore-drill](https://github.com/RamazanKara/restore-drill) (Kubernetes, Redis, etcd), [pg-restore-check](https://github.com/coderion/pg-restore-check) (PostgreSQL) or [dumpproof](https://github.com/Guihakka2/dumpproof) (one command).
+If you want built-in scheduling, alerts and history, look at [backup-restore-tester](https://github.com/heetdalsania/backup-restore-tester) (restic, Borg, Kopia), [restore-drill](https://github.com/RamazanKara/restore-drill) (Kubernetes, Redis, etcd), [pg-restore-check](https://github.com/coderion/pg-restore-check) (PostgreSQL) or [dumpproof](https://github.com/Guihakka2/dumpproof) (one command).
 
 ## Development
 

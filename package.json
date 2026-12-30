@@ -1,0 +1,16 @@
+{
+  "name": "will-it-restore",
+  "version": "0.1.0",
+  "description": "Restores your backup into a throwaway container and checks it against what your code expects. PostgreSQL, MySQL, MariaDB and tar.",
+  "keywords": ["backup", "restore", "postgres", "mysql", "mariadb", "pg_dump", "mysqldump", "disaster-recovery", "docker", "ci", "agent-skill"],
+  "homepage": "https://github.com/typed-dev/will-it-restore#readme",
+  "bugs": "https://github.com/typed-dev/will-it-restore/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/typed-dev/will-it-restore.git" },
+  "license": "MIT",
+  "author": "typed-dev (https://github.com/typed-dev)",
+  "type": "module",
+  "bin": { "will-it-restore": "bin/will-it-restore.mjs" },
+  "files": ["bin", "skills/will-it-restore/scripts/**/*.py"],
+  "engines": { "node": ">=18" },
+  "os": ["darwin", "linux"]
+}

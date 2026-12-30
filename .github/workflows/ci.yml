@@ -14,7 +14,7 @@ jobs:
     # setup-python has no 3.9 build for current Ubuntu runners.
     container: python:${{ matrix.python }}-slim
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python -m unittest tests.test_unit
   docker:
     runs-on: ubuntu-latest
@@ -23,5 +23,19 @@ jobs:
       matrix:
         suite: [PostgresTest, PostgresVersionTest, MySQLTest, MariaDBTest, FilesTest, LimitsTest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 -m unittest tests.test_docker.${{ matrix.suite }}
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the packed package and use it like a CI job would
+        run: |
+          npm pack --silent
+          mkdir "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
+          npm install --silent "$GITHUB_WORKSPACE"/will-it-restore-*.tgz
+          mkdir uploads && echo data > uploads/a.txt && tar czf good.tar.gz uploads
+          npx will-it-restore good.tar.gz
+          head -c 100 good.tar.gz > cut.tar.gz
+          code=0; npx will-it-restore cut.tar.gz || code=$?
+          test "$code" = 1

@@ -4,6 +4,8 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -12,7 +14,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "will-it-restore", "scripts"))
 
-from wir import checks, cli, databases, detect, expect  # noqa: E402
+from wir import __version__, checks, cli, databases, detect, expect  # noqa: E402
 from wir.errors import BENIGN, ENVIRONMENT, FAIL, Errors  # noqa: E402
 from wir.util import CannotTest, clean, major  # noqa: E402
 
@@ -187,6 +189,27 @@ class Config(Temp):
 
     def test_control_characters(self):
         self.assertEqual(clean("a\x1b[2Jb\nc"), "a?[2Jb?c")
+
+
+class Package(unittest.TestCase):
+    def read(self, *path):
+        with open(os.path.join(ROOT, *path), encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_versions_match(self):
+        self.assertEqual({self.read("package.json")["version"], self.read(".claude-plugin", "plugin.json")["version"]}, {__version__})
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_launcher(self):
+        def run(*args, **kw):
+            return subprocess.run([shutil.which("node"), os.path.join(ROOT, "bin", "will-it-restore.mjs"), *args],
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **kw)
+
+        self.assertEqual(run("--version").stdout.strip(), __version__)
+        missing = run("/no/such/backup")
+        self.assertEqual((missing.returncode, "not a file" in missing.stderr), (2, True))
+        no_python = run("--version", env={"PATH": "/nonexistent"})
+        self.assertEqual((no_python.returncode, "Python 3.9" in no_python.stderr), (2, True))
 
 
 if __name__ == "__main__":

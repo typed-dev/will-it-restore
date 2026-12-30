@@ -152,12 +152,18 @@ def cmd_cleanup(args):
     return 0
 
 
+COMMANDS = {"find": cmd_find, "expect": cmd_expect, "verify": cmd_verify, "cleanup": cmd_cleanup}
+
+
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and not argv[0].startswith("-") and argv[0] not in COMMANDS:
+        argv.insert(0, "verify")
     args = parser().parse_args(argv)
     # Turn SIGTERM into an exception so the container is still removed.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     try:
-        return {"find": cmd_find, "expect": cmd_expect, "verify": cmd_verify, "cleanup": cmd_cleanup}[args.command](args)
+        return COMMANDS[args.command](args)
     except CannotTest as e:
         print(f"will-it-restore: UNTESTED\n  {e}", file=sys.stderr)
         return 2

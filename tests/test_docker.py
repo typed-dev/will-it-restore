@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -355,12 +356,14 @@ class LimitsTest(FilesBase):
         # Removed directly: cleanup --yes could also take leftovers of other runs.
         sh("docker", "rm", "-f", "-v", cid)
 
-    def test_sigterm_removes_container(self):
-        path = self.file("slow.tar.gz", self.tar({"zeros": Zeros(300 << 20)}))
-        proc = subprocess.Popen([sys.executable, SCRIPT, "verify", path, "--cpus", "0.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    def sigterm(self, *command):
+        path = self.file(f"{uuid.uuid4().hex}.tar.gz", self.tar({"zeros": Zeros(300 << 20)}))
+        proc = subprocess.Popen([*command, "verify", path, "--cpus", "0.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
         def mine():
-            return sh("docker", "ps", "-aq", "--filter", f"label=will-it-restore.pid={proc.pid}").split()
+            # Matched by the mounted file, since the launcher hides the script's own process id.
+            ids = sh("docker", "ps", "-aq", "--filter", "label=will-it-restore.run").decode().split()
+            return [i for i in ids if os.path.basename(path) in sh("docker", "inspect", i, check=False).decode()]
 
         for _ in range(100):
             if mine():
@@ -368,8 +371,15 @@ class LimitsTest(FilesBase):
             time.sleep(0.2)
         self.assertTrue(mine())
         proc.send_signal(signal.SIGTERM)
-        proc.wait(60)
+        self.assertEqual(proc.wait(60), 143)
         self.assertEqual(mine(), [])
+
+    def test_sigterm_removes_container(self):
+        self.sigterm(sys.executable, SCRIPT)
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_sigterm_through_npm_launcher(self):
+        self.sigterm(shutil.which("node"), os.path.join(ROOT, "bin", "will-it-restore.mjs"))
 
 
 if __name__ == "__main__":
