@@ -8,13 +8,13 @@ jobs:
   unit:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python: ["3.9", "3.14"]
+    # setup-python has no 3.9 build for current Ubuntu runners.
+    container: python:${{ matrix.python }}-slim
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
       - run: python -m unittest tests.test_unit
   docker:
     runs-on: ubuntu-latest
