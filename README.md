@@ -1,8 +1,34 @@
-# will-it-restore
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <img src="assets/hero-light.svg" width="100%" alt="Will it restore? A closed container marked exit code 0 is X-rayed: customers and orders are inside, invoices and uploads are missing.">
+  </picture>
+</p>
 
-**Your backup restores. But does it have everything your app needs?**
+<h3 align="center">Your backup restores. But does it have everything your app needs?</h3>
 
-An agent skill for Claude Code, Codex and Cursor. It restores your backup into a throwaway container, counts what came back, and compares it with your migrations, Prisma schema and Compose files.
+<p align="center">
+  An agent skill for Claude Code, Codex and Cursor. It restores your backup into a throwaway container,<br>
+  counts what came back, and compares it with your migrations, Prisma schema and Compose files.
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> · <a href="#what-it-checks">What it checks</a> · <a href="#safety">Safety</a> · <a href="#limits">Limits</a> · <a href="#alternatives">Alternatives</a>
+</p>
+
+## A valid backup with a hole in it
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/report-dark.svg">
+  <img src="assets/report-light.svg" width="100%" alt="Sample report: the dump restores without errors, but the invoices table and the uploads volume are missing.">
+</picture>
+
+`pg_restore` finishes this dump without a single error. It has no invoices, because someone listed the tables by hand and nobody updated the list. The customers' uploads are not backed up at all.
+
+See it yourself with `demo/run.sh`. It uses synthetic data.
+
+<details>
+<summary>The same report as text</summary>
 
 ```
 $ demo/run.sh
@@ -22,9 +48,7 @@ project
   WARN     not covered      volume uploads (web writes /app/uploads, compose.yaml) has no backup among those checked
 ```
 
-This dump is valid. `pg_restore` finishes without a single error. It also has no invoices, because someone listed the tables by hand and nobody updated the list, and the customers' uploads are not backed up at all.
-
-That output is from the included demo, which uses synthetic data. Run it yourself with `demo/run.sh`.
+</details>
 
 ## Install
 

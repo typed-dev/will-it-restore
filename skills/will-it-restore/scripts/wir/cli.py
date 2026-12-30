@@ -88,16 +88,23 @@ def cmd_expect(args):
     return 0
 
 
-def render(results, extra, verdict):
-    out = [f"will-it-restore: {verdict}"]
+COLORS = {PASS: "32", WARN: "33", FAIL: "31", UNTESTED: "35", "INFO": "2"}
+
+
+def render(results, extra, verdict, color=False):
+    def paint(status, width=0):
+        padded = f"{status:<{width}}"
+        return f"\033[1;{COLORS[status]}m{padded}\033[0m" if color else padded
+
+    out = [f"will-it-restore: {paint(verdict)}"]
 
     def rows(checks):
         for c in sorted(checks, key=lambda c: ORDER[c["status"]]):
-            out.append(f"  {c['status']:<9}{c['check']:<17}{c['text']}")
+            out.append(f"  {paint(c['status'], 9)}{c['check']:<17}{c['text']}")
 
     for r in results:
         b = r["backup"]
-        out += ["", f"{clean(os.path.basename(b['path']), 200)}: {r['verdict']}", f"  {r['label']}, {human_size(b['size'])}"]
+        out += ["", f"{clean(os.path.basename(b['path']), 200)}: {paint(r['verdict'])}", f"  {r['label']}, {human_size(b['size'])}"]
         rows(r["checks"])
     if extra:
         out += ["", "project"]
@@ -125,7 +132,8 @@ def cmd_verify(args):
     results = [verify(p, config, expected, limits, args.image) for p in args.backups]
     extra = coverage(results, expected, config) if expected else None
     verdict = min([r["verdict"] for r in results] + ([extra.verdict] if extra else []), key=ORDER.get)
-    print(render(results, extra.checks if extra else None, verdict))
+    color = sys.stdout.isatty() and "NO_COLOR" not in os.environ and os.environ.get("TERM") != "dumb"
+    print(render(results, extra.checks if extra else None, verdict, color))
     if args.json:
         with open(args.json, "w", encoding="utf-8") as f:
             json.dump({"version": __version__, "verdict": verdict, "results": results, "project": extra.checks if extra else []}, f, indent=2)

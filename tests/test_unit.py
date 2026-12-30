@@ -3,6 +3,7 @@ import gzip
 import io
 import json
 import os
+import re
 import sys
 import tarfile
 import tempfile
@@ -11,7 +12,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "will-it-restore", "scripts"))
 
-from wir import checks, databases, detect, expect  # noqa: E402
+from wir import checks, cli, databases, detect, expect  # noqa: E402
 from wir.errors import BENIGN, ENVIRONMENT, FAIL, Errors  # noqa: E402
 from wir.util import CannotTest, clean, major  # noqa: E402
 
@@ -164,6 +165,16 @@ class Age(unittest.TestCase):
         self.assertEqual(self.hours(991, 999), 1)
         self.assertEqual(self.hours(500, 999), 500)
         self.assertEqual(self.hours(None, 990), 10)
+
+
+class Render(unittest.TestCase):
+    def test_color_changes_nothing_but_color(self):
+        result = {"backup": {"path": "/x/a.dump", "size": 1}, "label": "tar archive", "verdict": "FAIL",
+                  "checks": [{"status": s, "check": "c", "text": "t"} for s in ("PASS", "INFO", "UNTESTED", "WARN", "FAIL")]}
+        plain, color = (cli.render([result], result["checks"], "FAIL", c) for c in (False, True))
+        self.assertNotIn("\x1b", plain)
+        self.assertNotEqual(plain, color)
+        self.assertEqual(re.sub(r"\x1b\[[\d;]*m", "", color), plain)
 
 
 class Config(Temp):
