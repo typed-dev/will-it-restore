@@ -1,6 +1,6 @@
 {
   "name": "will-it-restore",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Restores your backup into a throwaway container and checks it against what your code expects.",
   "license": "MIT",
   "keywords": ["backup", "restore", "postgres", "mysql", "mariadb", "disaster-recovery"]

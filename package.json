@@ -1,6 +1,6 @@
 {
   "name": "will-it-restore",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Restores your backup into a throwaway container and checks it against what your code expects. PostgreSQL, MySQL, MariaDB and tar.",
   "keywords": ["backup", "restore", "postgres", "mysql", "mariadb", "pg_dump", "mysqldump", "disaster-recovery", "docker", "ci", "agent-skill"],
   "homepage": "https://github.com/typed-dev/will-it-restore#readme",

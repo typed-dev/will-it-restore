@@ -2,6 +2,10 @@
 
 Versions follow [SemVer](https://semver.org).
 
+## 0.1.1
+
+- Demo recordings in the README. The tool itself has not changed
+
 ## 0.1.0
 
 First version.
