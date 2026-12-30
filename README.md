@@ -28,6 +28,10 @@ A command-line check for your terminal and CI, and an agent skill for Claude Cod
 
 ## What you get
 
+<p align="center"><img src="assets/demo.gif" width="800" alt="An agent is asked whether the backups work. It restores the dump, finds that the invoices table and the uploads are missing, fixes backup.sh and checks again: 3 of 3 tables, 26,000 rows and 340 files."></p>
+
+<p align="center"><sub>Condensed from a real run with Claude Code on a synthetic shop. The check took 24 seconds, the fix and second check 22.</sub></p>
+
 `pg_restore` finishes this dump without a single error. It still has no invoices, because someone listed the tables by hand and nobody updated the list. The customers' uploads are not backed up at all.
 
 ```
@@ -57,6 +61,8 @@ No AI agent needed. You need Node.js, Python 3.9+ and Docker running locally, on
 ```bash
 npx will-it-restore backup.dump --repo .
 ```
+
+<p align="center"><img src="assets/cli.gif" width="800" alt="npx will-it-restore warns that a table and a volume are missing from the backup, and passes after the backup script is fixed"></p>
 
 `--repo` compares the backup with the code in that folder. Pass all backups of a project together, such as `shop.dump uploads.tar.gz`, to see what none of them covers.
 
