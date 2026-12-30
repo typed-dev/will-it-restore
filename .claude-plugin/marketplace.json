@@ -1,0 +1,12 @@
+{
+  "name": "will-it-restore",
+  "description": "Prove that a backup restores and holds everything the application needs.",
+  "owner": { "name": "will-it-restore contributors" },
+  "plugins": [
+    {
+      "name": "will-it-restore",
+      "source": "./",
+      "description": "Restores your backup into a throwaway container and checks it against what your code expects."
+    }
+  ]
+}

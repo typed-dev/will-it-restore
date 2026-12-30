@@ -1,0 +1,10 @@
+services:
+  db:
+    image: postgres:17
+    volumes: [pgdata:/var/lib/postgresql/data]
+  web:
+    image: example/shop
+    volumes: [uploads:/app/uploads]
+volumes:
+  pgdata:
+  uploads:
