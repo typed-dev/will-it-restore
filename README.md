@@ -1,34 +1,32 @@
-<p align="center">
+<h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-    <img src="assets/hero-light.svg" width="100%" alt="Will it restore? A closed container marked exit code 0 is X-rayed: customers and orders are inside, invoices and uploads are missing.">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+    <img alt="will-it-restore" src="assets/banner-light.svg" width="760">
   </picture>
-</p>
+</h1>
 
-<h3 align="center">Your backup restores. But does it have everything your app needs?</h3>
-
-<p align="center">
-  An agent skill for Claude Code, Codex and Cursor. It restores your backup into a throwaway container,<br>
-  counts what came back, and compares it with your migrations, Prisma schema and Compose files.
-</p>
+<p align="center"><b>Restores your backup into a throwaway container, counts what came back,<br>and compares it with what your code expects.</b></p>
 
 <p align="center">
-  <a href="#install">Install</a> · <a href="#what-it-checks">What it checks</a> · <a href="#safety">Safety</a> · <a href="#limits">Limits</a> · <a href="#alternatives">Alternatives</a>
+  <a href="https://github.com/typed-dev/will-it-restore/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/typed-dev/will-it-restore/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <img alt="PostgreSQL, MySQL, MariaDB and tar" src="https://img.shields.io/badge/backups-PostgreSQL%20%7C%20MySQL%20%7C%20MariaDB%20%7C%20tar-4169E1">
+  <img alt="No Python packages" src="https://img.shields.io/badge/python%20packages-none-brightgreen">
 </p>
 
-## A valid backup with a hole in it
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#what-it-checks">Checks</a> ·
+  <a href="#safety">Safety</a> ·
+  <a href="#limits">Limits</a> ·
+  <a href="#alternatives">Alternatives</a>
+</p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/report-dark.svg">
-  <img src="assets/report-light.svg" width="100%" alt="Sample report: the dump restores without errors, but the invoices table and the uploads volume are missing.">
-</picture>
+An agent skill for Claude Code, Codex, Cursor and other tools that read `SKILL.md`.
 
-`pg_restore` finishes this dump without a single error. It has no invoices, because someone listed the tables by hand and nobody updated the list. The customers' uploads are not backed up at all.
+## What you get
 
-See it yourself with `demo/run.sh`. It uses synthetic data.
-
-<details>
-<summary>The same report as text</summary>
+`pg_restore` finishes this dump without a single error. It still has no invoices, because someone listed the tables by hand and nobody updated the list. The customers' uploads are not backed up at all.
 
 ```
 $ demo/run.sh
@@ -48,7 +46,7 @@ project
   WARN     not covered      volume uploads (web writes /app/uploads, compose.yaml) has no backup among those checked
 ```
 
-</details>
+This is the output of `demo/run.sh`, which uses synthetic data.
 
 ## Install
 
@@ -57,7 +55,7 @@ You need Python 3.9+ and Docker running locally. There are no Python packages to
 **Claude Code**
 
 ```
-/plugin marketplace add OWNER/will-it-restore
+/plugin marketplace add typed-dev/will-it-restore
 /plugin install will-it-restore@will-it-restore
 ```
 
@@ -133,4 +131,4 @@ The tests create their own databases and cover good, cut-off, empty, stale and w
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The banner letters are outlines of [Inter](https://github.com/rsms/inter) (SIL Open Font License).
